@@ -32,7 +32,7 @@ import {
   ShoppingBag,
   CircleThreeQuarter
 } from "@boxicons/react"
-import { Database, MessageCircleQuestionMarkIcon } from "lucide-react"
+import { Code, Database, Eye, MessageCircleQuestionMarkIcon, Settings, Users } from "lucide-react"
 
 // nav menues
 const data = {
@@ -71,6 +71,44 @@ const data = {
         {
           title: "Chat History",
           url: "/chat/history",
+        },
+      ],
+    },
+    {
+      title: "Leads",
+      url: "#",
+      icon: <Users />,
+      isActive: false,
+    },
+    {
+      title: "Embed",
+      url: "#",
+      icon: <Code />,
+      isActive: false,
+    },
+    {
+      title: "Preview",
+      url: "/preview",
+      icon: <Eye />,
+      isActive: false,
+    },
+    {
+      title: "Settings",
+      url: "#",
+      icon: <Settings />,
+      isActive: true,
+      items: [
+        {
+          title: "General Settings",
+          url: "/settings/general",
+        },
+        {
+          title: "Agent Appearance",
+          url: "/settings/appearance",
+        },
+        {
+          title: "Model Configuration",
+          url: "#",
         },
       ],
     },
