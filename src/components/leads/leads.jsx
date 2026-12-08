@@ -341,7 +341,7 @@ export default function Leads() {
                                                 onClick={() => copyToClipboard(lead.sessionId || lead.id)}
                                                 
                                             >
-                                                {lead.sessionId || lead.id}
+                                                {lead.sessionId.slice(0, 8) || lead.id}
                                             </Badge>
                                         </TableCell>
 
