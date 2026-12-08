@@ -32,6 +32,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet"
+import { GlobalLoader } from "@/components/ui/global-loader"
 
 import { Label } from "@/components/ui/label"
 import { Search, Plus, MoreVertical, UserIcon, SettingsIcon, LogOutIcon } from "lucide-react"
@@ -425,7 +426,10 @@ export default function Websites() {
                     {paginated.length === 0 ? (
                         <div className="rounded-md border p-6 text-center text-muted-foreground">
                             {loading
-                                ? "Loading websites..."
+                                ? <GlobalLoader
+                                    open={loading}
+                                    message="Loading your website preview..."
+                                />
                                 : error || "No matching websites found."}
                         </div>
                     ) : (

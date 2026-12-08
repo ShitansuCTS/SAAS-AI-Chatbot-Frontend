@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { GlobalLoader } from "@/components/ui/global-loader";
 
 const API_URL = (
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
@@ -155,14 +156,10 @@ export default function GeneralSetting() {
                 </div>
             </div>
 
-            {/* {(error || message) && (
-                <p
-                    role={error ? "alert" : "status"}
-                    className={`text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}
-                >
-                    {error || message}
-                </p>
-            )} */}
+            {loading && <GlobalLoader
+                open={loading}
+                message="Loading your website preview..."
+            />}
 
             {/* CONTENT */}
             <div className="grid gap-6 lg:grid-cols-3">

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNowStrict } from "date-fns";
 import ReactMarkdown from "react-markdown";
+import { GlobalLoader } from "@/components/ui/global-loader"
 
 const API_URL = (
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
@@ -352,7 +353,7 @@ export default function HistoryChatBox() {
                                 <h5 className="font-semibold text-md">
                                     {selectedSession
                                         ? sessions.find((session) => session.session_id === selectedSession)?.title
-                                            || `visitor${selectedSession.slice(0, 8)}`
+                                        || `visitor${selectedSession.slice(0, 8)}`
                                         : "Select a conversation"}
                                 </h5>
                                 <p className="text-xs text-muted-foreground">
@@ -479,6 +480,12 @@ export default function HistoryChatBox() {
                     onClick={() => setCollapsed(false)}
                 />
             )}
+
+
+            {loadingSessions && <GlobalLoader
+                open={loadingSessions}
+                message="Loading your website preview..."
+            />}
         </div>
     );
 }

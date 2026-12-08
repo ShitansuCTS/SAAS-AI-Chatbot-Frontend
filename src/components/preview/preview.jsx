@@ -1,40 +1,25 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import {
-    Bot,
-    Send,
-    Plus,
-    User,
-    Loader2,
-    MessageSquare,
-    Sparkles,
-    X,
-} from "lucide-react";
-
-import {
-    Card,
-    CardContent,
-} from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { MessageSquare, X } from "lucide-react";
+import { GlobalLoader } from "@/components/ui/global-loader";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     ChatWidgetPreview,
     DEFAULT_WIDGET_SETTINGS,
 } from "@/components/settings/appearance/appearanceSetting";
 
-const API_URL = "http://localhost:8000/api/chat";
 const CONFIG_API_URL = (
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
 
 export default function Preview() {
     const [messages, setMessages] = useState([]);
-    const [question, setQuestion] = useState("");
     const [sessionId, setSessionId] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [pageLoading, setPageLoading] = useState(true);
     const [error, setError] = useState("");
     const [conversationHistory, setConversationHistory] = useState([]);
     const [widgetSettings, setWidgetSettings] = useState({
@@ -42,27 +27,13 @@ export default function Preview() {
     });
     const [widgetLogoUrl, setWidgetLogoUrl] = useState("");
     const [companyName, setCompanyName] = useState("Your Website");
-    const [widgetSettingsLoading, setWidgetSettingsLoading] = useState(true);
-    const [widgetSettingsError, setWidgetSettingsError] = useState("");
     const [websiteWidgetOpen, setWebsiteWidgetOpen] = useState(false);
-
-    const messagesEndRef = useRef(null);
-    const inputRef = useRef(null);
-
-    useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({
-            behavior: "smooth",
-        });
-    }, [messages, loading]);
 
     useEffect(() => {
         const controller = new AbortController();
 
         const fetchWidgetSettings = async () => {
             try {
-                setWidgetSettingsLoading(true);
-                setWidgetSettingsError("");
-
                 const response = await fetch(
                     `${CONFIG_API_URL}/api/admin/company-configuration`,
                     { signal: controller.signal }
@@ -73,24 +44,28 @@ export default function Preview() {
                 }
 
                 const data = await response.json();
+
                 setWidgetSettings({
                     ...DEFAULT_WIDGET_SETTINGS,
                     ...(data.settings?.widget || {}),
                 });
+
                 setWidgetLogoUrl(data.settings?.logo_url || "");
                 setCompanyName(data.settings?.company_name || "Your Website");
+
             } catch (requestError) {
                 if (requestError.name !== "AbortError") {
-                    setWidgetSettingsError(requestError.message);
+                    console.error("Unable to load saved chatbot settings.", requestError);
                 }
             } finally {
                 if (!controller.signal.aborted) {
-                    setWidgetSettingsLoading(false);
+                    setPageLoading(false);
                 }
             }
         };
 
         fetchWidgetSettings();
+
         return () => controller.abort();
     }, []);
 
@@ -113,18 +88,14 @@ export default function Preview() {
         ]);
     }, [messages, sessionId]);
 
-    const startNewChat = (focusPlaygroundInput = true) => {
+    const startNewChat = () => {
         setMessages([]);
         setSessionId(null);
         setError("");
-        if (focusPlaygroundInput) {
-            setQuestion("");
-            inputRef.current?.focus();
-        }
     };
 
 
-    const sendChatMessage = async (trimmedQuestion, focusPlaygroundInput = false) => {
+    const sendChatMessage = async (trimmedQuestion) => {
         if (!trimmedQuestion || loading) return;
 
         setError("");
@@ -143,7 +114,7 @@ export default function Preview() {
         const activeSessionId = sessionId || crypto.randomUUID();
 
         try {
-            const response = await fetch(API_URL, {
+            const response = await fetch(`${CONFIG_API_URL}/api/chat`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -182,44 +153,27 @@ export default function Preview() {
             );
         } finally {
             setLoading(false);
-            if (focusPlaygroundInput) {
-                inputRef.current?.focus();
-            }
         }
-    };
-
-    const sendMessage = async (event) => {
-        event.preventDefault();
-        const trimmedQuestion = question.trim();
-
-        if (!trimmedQuestion || loading) return;
-
-        setQuestion("");
-        await sendChatMessage(trimmedQuestion, true);
     };
 
     const selectChatHistory = (session) => {
         setMessages(session.messages);
         setSessionId(session.id);
-        setQuestion("");
         setError("");
     };
 
     return (
         <>
- 
-
             <div className="min-h-screen bg-[#f8f7fc] text-[#17152b]">
+                <GlobalLoader
+                    open={pageLoading}
+                    message="Loading your website preview..."
+                />
                 {/* Header */}
                 <header className="border-none">
                     <div className="mx-auto max-w-screen-xl px-8 py-5">
                         <nav className="flex items-center justify-between">
-                            <h3
-                                id="client-brand-name"
-                                className="text-2xl font-bold"
-                            >
-                                {companyName}
-                            </h3>
+                            <h3 className="text-2xl font-bold">{companyName}</h3>
 
                             <a href="https://www.thinkstack.ai/">
                                 <img
@@ -238,10 +192,7 @@ export default function Preview() {
                         <div className="mx-auto flex min-h-[calc(100vh-80px)] max-w-screen-xl flex-col items-center justify-center px-8 text-center">
                             <h1 className="flex w-full flex-col text-4xl font-bold leading-tight md:w-3/4 lg:text-6xl">
                                 We just built a custom chatbot for your website{" "}
-                                <span
-                                    id="client-brand-site"
-                                    className="bg-gradient-to-r from-purple-600 via-sky-500 to-blue-600 bg-clip-text text-transparent"
-                                >
+                                <span className="bg-gradient-to-r from-purple-600 via-sky-500 to-blue-600 bg-clip-text text-transparent">
                                     {companyName}
                                 </span>
                             </h1>
@@ -249,12 +200,7 @@ export default function Preview() {
                             <div className="relative mt-16 flex flex-col items-start">
                                 <p className="relative left-[-3rem] rounded-md bg-white px-3 py-2 text-sm shadow-md md:left-[-4rem]">
                                     Try your{" "}
-                                    <span
-                                        id="client-bot-name"
-                                        className="font-semibold"
-                                    >
-                                        {companyName}
-                                    </span>{" "}
+                                    <span className="font-semibold">{companyName}</span>{" "}
                                     bot
                                 </p>
 
@@ -278,9 +224,7 @@ export default function Preview() {
                     className={`absolute bottom-[76px] z-20 w-[min(340px,calc(100%_-_1.5rem))] ${websiteWidgetOpen
                         ? "visible"
                         : "invisible pointer-events-none"
-                        } ${widgetSettings.position === "left"
-                            ? "left-3"
-                            : "right-3"
+                        } ${widgetSettings.position === "left" ? "left-3" : "right-3"
                         }`}
                 >
                     <ChatWidgetPreview
@@ -290,7 +234,7 @@ export default function Preview() {
                         loading={loading}
                         error={error}
                         onSendMessage={sendChatMessage}
-                        onStartNewConversation={() => startNewChat(false)}
+                        onStartNewConversation={startNewChat}
                         historySessions={conversationHistory}
                         activeSessionId={sessionId}
                         onSelectHistorySession={selectChatHistory}
@@ -302,9 +246,7 @@ export default function Preview() {
                 <Button
                     type="button"
                     size="icon"
-                    className={`absolute bottom-4 h-12 w-12 rounded-full text-white shadow-lg ${widgetSettings.position === "left"
-                        ? "left-4"
-                        : "right-4"
+                    className={`absolute bottom-4 h-12 w-12 rounded-full text-white shadow-lg ${widgetSettings.position === "left" ? "left-4" : "right-4"
                         }`}
                     style={{
                         backgroundColor: widgetSettings.primary_color,
@@ -324,6 +266,8 @@ export default function Preview() {
                     )}
                 </Button>
             </div>
+
+
         </>
     );
 }

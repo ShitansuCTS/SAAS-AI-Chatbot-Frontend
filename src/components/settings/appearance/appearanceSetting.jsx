@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { GlobalLoader } from "@/components/ui/global-loader"
 
 const API_URL = (
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
@@ -328,6 +329,10 @@ export default function AppearanceSetting() {
 
                 </div>
 
+                {loading && <GlobalLoader
+                    open={loading}
+                    message="Loading your website preview..."
+                />}
                 {/* LIVE PREVIEW */}
                 <div className="lg:col-span-2">
                     <Card className="h-full">
@@ -629,8 +634,8 @@ export function ChatWidgetPreview({
     return (
         <div
             className={`relative flex ${size === "large"
-                    ? "h-[520px] max-h-[calc(100dvh-2rem)]"
-                    : "h-[480px] max-h-[calc(100dvh-12rem)] min-h-[360px]"
+                ? "h-[520px] max-h-[calc(100dvh-2rem)]"
+                : "h-[480px] max-h-[calc(100dvh-12rem)] min-h-[360px]"
                 } w-full max-w-[340px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-md`}
         >
             {historyOpen && (
@@ -677,8 +682,8 @@ export function ChatWidgetPreview({
                                             key={sessionId}
                                             type="button"
                                             className={`w-full rounded-lg p-2 text-left transition-colors hover:bg-gray-100 ${sessionId === activeSessionId
-                                                    ? "bg-gray-100"
-                                                    : ""
+                                                ? "bg-gray-100"
+                                                : ""
                                                 }`}
                                             onClick={() => selectSession(sessionId)}
                                             disabled={loading || leadSubmitting}
@@ -789,14 +794,14 @@ export function ChatWidgetPreview({
                         <div
                             key={`${activeSessionId}-${index}`}
                             className={`flex ${chatMessage.role === "user"
-                                    ? "justify-end"
-                                    : "justify-start"
+                                ? "justify-end"
+                                : "justify-start"
                                 }`}
                         >
                             <div
                                 className={`max-w-[85%] break-words rounded-xl px-3 py-2 text-sm ${chatMessage.role === "user"
-                                        ? "rounded-br-none text-white"
-                                        : "rounded-bl-none bg-[#f1f2f4] text-black"
+                                    ? "rounded-br-none text-white"
+                                    : "rounded-bl-none bg-[#f1f2f4] text-black"
                                     }`}
                                 style={
                                     chatMessage.role === "user"

@@ -36,6 +36,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { Label } from "@/components/ui/label"
 import { Search, Plus, MoreVertical, UserIcon, SettingsIcon, LogOutIcon } from "lucide-react"
+import { GlobalLoader } from "@/components/ui/global-loader"
 
 const getQuestion = (source) =>
     source.question || source.name || source.title || ""
@@ -440,11 +441,14 @@ export default function QASources() {
                         </div>
                     )}
 
-                    {paginated.length === 0 ? (
+            {paginated.length === 0 ? (
                         <div className="rounded-md border p-6 text-center text-muted-foreground">
                             {loading
-                                ? "Loading Q&A..."
-                                : error || "No matching Q&A found."}
+                                ? <GlobalLoader
+                                    open={loading}
+                                    message="Loading your website preview..."
+                                />
+                                : error || "No matching websites found."}
                         </div>
                     ) : (
                         <Table>

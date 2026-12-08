@@ -35,6 +35,7 @@ import {
 import { FileDropzone } from "../../app/(layout-pages)/forms/file-upload/dropzone"
 
 import { Search, Plus, MoreVertical, UserIcon, SettingsIcon, LogOutIcon } from "lucide-react"
+import { GlobalLoader } from "@/components/ui/global-loader"
 
 const isFileSource = (source) => {
     const sourceType = source.source_type?.toLowerCase()
@@ -468,8 +469,11 @@ export default function Files() {
                     {paginated.length === 0 ? (
                         <div className="rounded-md border p-6 text-center text-muted-foreground">
                             {loading
-                                ? "Loading files..."
-                                : error || "No matching files found."}
+                                ? <GlobalLoader
+                                    open={loading}
+                                    message="Loading your website preview..."
+                                />
+                                : error || "No matching websites found."}
                         </div>
                     ) : (
                         <Table>
