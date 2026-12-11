@@ -32,7 +32,7 @@ import {
   ShoppingBag,
   CircleThreeQuarter
 } from "@boxicons/react"
-import { Code, Database, Eye, MessageCircleQuestionMarkIcon, Settings, Users } from "lucide-react"
+import { Code, Database, Eye, MessageCircleQuestionMarkIcon, Plug, Settings, Users } from "lucide-react"
 
 // nav menues
 const data = {
@@ -81,16 +81,31 @@ const data = {
       isActive: false,
     },
     {
-      title: "Embed",
-      url: "#",
-      icon: <Code />,
-      isActive: false,
-    },
-    {
       title: "Preview",
       url: "/preview",
       icon: <Eye />,
       isActive: false,
+    },
+
+    {
+      title: "Integrations",
+      url: "#",
+      icon: <Plug />,
+      isActive: true,
+      items: [
+        {
+          title: "Wordpress",
+          url: "/integration/custom/",
+        },
+        {
+          title: "Shopify",
+          url: "/integration/custom/",
+        },
+        {
+          title: "Custom",
+          url: "/integration/custom/",
+        },
+      ],
     },
     {
       title: "Settings",

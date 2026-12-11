@@ -339,7 +339,7 @@ export default function Leads() {
                                                 variant="outline"
                                                 className="max-w-[140px] truncate font-mono text-xs font-normal text-green-600 bg-green-100/50 border-green-600/30 dark:text-green-400 dark:bg-green-500/20 dark:border-green-500/30 cursor-pointer"
                                                 onClick={() => copyToClipboard(lead.sessionId || lead.id)}
-                                                
+
                                             >
                                                 {lead.sessionId.slice(0, 8) || lead.id}
                                             </Badge>
