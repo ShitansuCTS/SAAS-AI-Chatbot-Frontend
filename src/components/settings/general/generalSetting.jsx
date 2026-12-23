@@ -19,6 +19,7 @@ const EMPTY_SETTINGS = {
     agent_name: "",
     system_prompt: "",
     fallback_message: "",
+    starter_questions: ["", ""],
     support_email: "",
     support_phone: "",
 }
@@ -26,6 +27,7 @@ const EMPTY_SETTINGS = {
 export default function GeneralSetting() {
     const [settings, setSettings] = useState({ ...EMPTY_SETTINGS })
     const [savedSettings, setSavedSettings] = useState({ ...EMPTY_SETTINGS })
+    const [widgetSettings, setWidgetSettings] = useState({})
     const [published, setPublished] = useState(true)
     const [updatedAt, setUpdatedAt] = useState("")
     const [loading, setLoading] = useState(true)
@@ -48,15 +50,21 @@ export default function GeneralSetting() {
 
             const data = await response.json()
             const responseSettings = data.settings || {}
+            const responseWidgetSettings = responseSettings.widget || {}
             const loadedSettings = Object.fromEntries(
                 Object.keys(EMPTY_SETTINGS).map((key) => [
                     key,
-                    responseSettings[key] || "",
+                    key === "starter_questions"
+                        ? Array.isArray(responseWidgetSettings.starter_questions)
+                            ? [responseWidgetSettings.starter_questions[0] || "", responseWidgetSettings.starter_questions[1] || ""]
+                            : ["", ""]
+                        : responseSettings[key] || "",
                 ])
             )
 
             setSettings(loadedSettings)
             setSavedSettings(loadedSettings)
+            setWidgetSettings(responseWidgetSettings)
             setUpdatedAt(data.updated_at || "")
             setIsDirty(false)
             setMessage(successMessage)
@@ -93,6 +101,9 @@ export default function GeneralSetting() {
             setError("")
             setMessage("")
 
+            const { starter_questions, ...companySettings } = settings;
+            delete companySettings.updated_at;
+
             const response = await fetch(`${API_URL}/api/admin/company-configuration`, {
                 method: "PATCH",
                 headers: {
@@ -100,8 +111,12 @@ export default function GeneralSetting() {
                 },
                 body: JSON.stringify({
                     settings: {
-                        ...settings,
-                        logo_url: settings.logo_url || null,
+                        ...companySettings,
+                        logo_url: companySettings.logo_url || null,
+                        widget: {
+                            ...widgetSettings,
+                            starter_questions,
+                        },
                     },
                 }),
             })
@@ -317,6 +332,36 @@ export default function GeneralSetting() {
                                     />
                                 </div>
                             )}
+                        </CardContent>
+                    </Card>
+
+                    {/* STARTER QUESTIONS */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Starter Questions</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {[0, 1].map((index) => (
+                                <div className="space-y-2" key={index}>
+                                    <Label htmlFor={`starter-question-${index + 1}`}>
+                                        Question {index + 1}
+                                    </Label>
+                                    <Input
+                                        id={`starter-question-${index + 1}`}
+                                        placeholder={`Enter starter question ${index + 1}`}
+                                        value={settings.starter_questions[index]}
+                                        onChange={(event) =>
+                                            updateSetting(
+                                                "starter_questions",
+                                                settings.starter_questions.map((question, questionIndex) =>
+                                                    questionIndex === index ? event.target.value : question
+                                                )
+                                            )
+                                        }
+                                        disabled={loading}
+                                    />
+                                </div>
+                            ))}
                         </CardContent>
                     </Card>
                 </div>
